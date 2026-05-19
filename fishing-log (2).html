@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="釣果ログ">
+<meta name="theme-color" content="#0a2a1a">
+<title>釣果ログ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600&family=Noto+Sans+JP:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green-dark: #0a2a1a;
+  --green-mid: #1a4a2a;
+  --green-accent: #2d8a50;
+  --green-light: #4db87a;
+  --green-pale: #e8f5ee;
+  --teal: #1d9e75;
+  --blue-pale: #e6f1fb;
+  --blue-text: #0c447c;
+  --amber: #f5a623;
+  --text-on-dark: #e8f0eb;
+  --text-muted: #7a9a82;
+  --surface: #ffffff;
+  --surface-2: #f4f8f5;
+  --border: rgba(0,0,0,0.08);
+  --border-strong: rgba(0,0,0,0.15);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--green-dark);
+  color: var(--text-on-dark);
+  overscroll-behavior: none;
+}
+
+/* App Shell */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  background: var(--surface);
+  position: relative;
+}
+
+/* Header */
+.app-header {
+  background: var(--green-dark);
+  padding: calc(var(--safe-top) + 14px) 20px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.header-icon {
+  width: 36px; height: 36px;
+  background: var(--green-accent);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.header-icon svg { width: 20px; height: 20px; }
+.header-title { font-family: 'Noto Serif JP', serif; font-size: 18px; font-weight: 600; color: var(--text-on-dark); }
+.header-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+.header-count {
+  margin-left: auto;
+  background: var(--green-accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+/* Tab bar */
+.tab-bar {
+  display: flex;
+  background: var(--green-dark);
+  padding: 0 16px 10px;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.tab-btn {
+  flex: 1;
+  padding: 8px 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: 'Noto Sans JP', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: rgba(255,255,255,0.06);
+  color: var(--text-muted);
+}
+.tab-btn.active {
+  background: var(--green-accent);
+  color: #fff;
+}
+
+/* Scrollable content */
+.content-area {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--surface-2);
+}
+
+/* Views */
+.view { display: none; padding: 16px; }
+.view.active { display: block; }
+
+/* Form sections */
+.form-card {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  margin-bottom: 12px;
+  border: 0.5px solid var(--border);
+}
+.section-title {
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--green-accent);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.section-title svg { width: 13px; height: 13px; }
+
+.field { margin-bottom: 10px; }
+.field:last-child { margin-bottom: 0; }
+.field label {
+  display: block;
+  font-size: 11px;
+  color: #888;
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+.field input, .field select, .field textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 0.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--surface);
+  color: #1a1a1a;
+  outline: none;
+  -webkit-appearance: none;
+  transition: border-color 0.15s;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-color: var(--green-accent);
+}
+.field textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+/* Toggle buttons */
+.btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
+.toggle-btn {
+  padding: 7px 14px;
+  border: 0.5px solid var(--border-strong);
+  border-radius: 20px;
+  font-size: 12px;
+  font-family: 'Noto Sans JP', sans-serif;
+  font-weight: 500;
+  background: var(--surface);
+  color: #555;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.toggle-btn.sel-green { background: var(--green-pale); border-color: var(--green-accent); color: var(--green-accent); }
+.toggle-btn.sel-blue { background: var(--blue-pale); border-color: #185fa5; color: var(--blue-text); }
+
+/* Photo upload */
+.photo-upload-area {
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.2s;
+  background: var(--surface-2);
+}
+.photo-upload-area.has-photos { display: none; }
+.photo-upload-area input {
+  position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+}
+.photo-upload-area svg { width: 28px; height: 28px; stroke: #aaa; margin: 0 auto 6px; display: block; }
+.photo-upload-area p { font-size: 13px; color: #999; }
+.photo-upload-area small { font-size: 11px; color: #bbb; margin-top: 3px; display: block; }
+
+.photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.photo-thumb {
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 0.5px solid var(--border);
+  width: 100%;
+  display: block;
+}
+.photo-add-more {
+  aspect-ratio: 1;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  background: var(--surface-2);
+  font-size: 22px;
+  color: #bbb;
+}
+.photo-add-more input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+
+/* Save button */
+.save-btn {
+  width: 100%;
+  padding: 14px;
+  background: var(--green-accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: 15px;
+  font-weight: 500;
+  font-family: 'Noto Sans JP', sans-serif;
+  cursor: pointer;
+  margin-top: 4px;
+  transition: background 0.15s, transform 0.1s;
+  -webkit-appearance: none;
+}
+.save-btn:active { background: var(--teal); transform: scale(0.98); }
+
+/* Records list */
+.record-card {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  margin-bottom: 10px;
+  border: 0.5px solid var(--border);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.record-card:active { transform: scale(0.99); }
+.record-photo {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  display: block;
+}
+.record-body { padding: 14px 16px; }
+.record-fish {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 2px;
+}
+.record-size { font-size: 13px; color: #777; margin-bottom: 10px; }
+.record-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.badge {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 20px;
+}
+.badge-green { background: var(--green-pale); color: var(--green-accent); }
+.badge-blue { background: var(--blue-pale); color: var(--blue-text); }
+.badge-amber { background: #fff8e6; color: #a06600; }
+.badge-gray { background: #f2f2f2; color: #666; }
+.record-date-loc { font-size: 12px; color: #999; }
+.record-tackle { font-size: 12px; color: #777; margin-top: 6px; line-height: 1.7; border-top: 0.5px solid var(--border); padding-top: 8px; }
+.record-memo { font-size: 12px; color: #888; margin-top: 8px; line-height: 1.6; border-top: 0.5px solid var(--border); padding-top: 8px; }
+
+/* Empty state */
+.empty-state { text-align: center; padding: 60px 20px; color: #bbb; }
+.empty-state svg { width: 52px; height: 52px; stroke: #ddd; margin: 0 auto 12px; display: block; }
+.empty-state p { font-size: 14px; margin-bottom: 4px; color: #aaa; }
+.empty-state small { font-size: 12px; color: #ccc; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: calc(var(--safe-bottom) + 80px);
+  left: 50%; transform: translateX(-50%) translateY(10px);
+  background: #1a1a1a;
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.25s, transform 0.25s;
+  pointer-events: none;
+  z-index: 999;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Bottom safe area padding */
+.bottom-pad { height: calc(var(--safe-bottom) + 16px); }
+
+/* Install banner */
+.install-banner {
+  background: var(--green-mid);
+  color: var(--text-on-dark);
+  padding: 10px 16px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 0.5px solid rgba(255,255,255,0.1);
+}
+.install-banner button {
+  margin-left: auto;
+  background: none;
+  border: 0.5px solid rgba(255,255,255,0.3);
+  color: var(--text-on-dark);
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  cursor: pointer;
+  font-family: 'Noto Sans JP', sans-serif;
+  white-space: nowrap;
+}
+
+/* Detail overlay */
+.detail-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 200;
+  padding: 20px;
+  align-items: flex-end;
+}
+.detail-overlay.open { display: flex; }
+.detail-sheet {
+  background: var(--surface);
+  border-radius: 20px 20px 0 0;
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  max-height: 80vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px;
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.detail-close {
+  float: right;
+  background: var(--surface-2);
+  border: none;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: #777;
+}
+.detail-photos { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin: 12px 0; }
+.detail-photos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-sm); }
+.detail-section-title { font-size: 10px; color: #aaa; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; margin: 14px 0 6px; }
+.detail-row { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; border-bottom: 0.5px solid var(--border); }
+.detail-row:last-child { border-bottom: none; }
+.detail-label { color: #999; }
+.detail-value { color: #1a1a1a; font-weight: 500; text-align: right; }
+.detail-delete-btn {
+  width: 100%;
+  padding: 12px;
+  background: #fff0f0;
+  color: #c0392b;
+  border: 0.5px solid #ffd5d5;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-family: 'Noto Sans JP', sans-serif;
+  cursor: pointer;
+  margin-top: 16px;
+  font-weight: 500;
+}
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- Install banner for non-PWA -->
+  <div class="install-banner" id="install-banner" style="display:none">
+    <span>📌 ホーム画面に追加してアプリとして使えます</span>
+    <button onclick="this.parentElement.style.display='none'">閉じる</button>
+  </div>
+
+  <!-- Header -->
+  <div class="app-header">
+    <div class="header-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.46-3.44 6-7 6-3.56 0-7.56-2.54-8.5-6z"/><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 3.5-.8 8.5 2.27 11.5C7 16 7 13.33 7 12z"/><path d="M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4"/></svg>
+    </div>
+    <div>
+      <div class="header-title">釣果ログ</div>
+      <div class="header-sub">Fishing Record</div>
+    </div>
+    <div class="header-count" id="header-count">0件</div>
+  </div>
+
+  <!-- Tab bar -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('form', this)">＋ 新しい記録</button>
+    <button class="tab-btn" onclick="switchTab('records', this)">一覧</button>
+  </div>
+
+  <!-- Content -->
+  <div class="content-area">
+
+    <!-- Form view -->
+    <div class="view active" id="view-form">
+
+      <div class="form-card">
+        <div class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          日時・場所
+        </div>
+        <div class="row-2" style="margin-bottom:10px">
+          <div class="field"><label>日付</label><input type="date" id="f-date"></div>
+          <div class="field"><label>時刻</label><input type="time" id="f-time"></div>
+        </div>
+        <div class="field"><label>釣り場</label><input type="text" id="f-location" placeholder="例：東京湾、霞ヶ浦、相模川"></div>
+      </div>
+
+      <div class="form-card">
+        <div class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z"/><path d="M12 6v6l4 2"/></svg>
+          天気・気象
+        </div>
+        <div class="field" style="margin-bottom:8px">
+          <label>天気</label>
+          <div class="btn-group" id="weather-group">
+            <button class="toggle-btn" onclick="toggle(this,'weather-group','sel-green')">☀ 晴れ</button>
+            <button class="toggle-btn" onclick="toggle(this,'weather-group','sel-green')">⛅ 晴れ曇り</button>
+            <button class="toggle-btn" onclick="toggle(this,'weather-group','sel-green')">☁ 曇り</button>
+            <button class="toggle-btn" onclick="toggle(this,'weather-group','sel-green')">🌧 雨</button>
+            <button class="toggle-btn" onclick="toggle(this,'weather-group','sel-green')">💨 強風</button>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>気温 (°C)</label><input type="number" id="f-temp" placeholder="例：22"></div>
+          <div class="field"><label>風速 (m/s)</label><input type="number" id="f-wind" placeholder="例：3"></div>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12c-2.67 4-5.33 6-8 6-4 0-8-4-8-6s4-6 8-6c2.67 0 5.33 2 8 6z"/></svg>
+          潮目・潮汐
+        </div>
+        <div class="field" style="margin-bottom:8px">
+          <label>潮回り</label>
+          <div class="btn-group" id="tide-group">
+            <button class="toggle-btn" onclick="toggle(this,'tide-group','sel-blue')">大潮</button>
+            <button class="toggle-btn" onclick="toggle(this,'tide-group','sel-blue')">中潮</button>
+            <button class="toggle-btn" onclick="toggle(this,'tide-group','sel-blue')">小潮</button>
+            <button class="toggle-btn" onclick="toggle(this,'tide-group','sel-blue')">長潮</button>
+            <button class="toggle-btn" onclick="toggle(this,'tide-group','sel-blue')">若潮</button>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>満潮時刻</label><input type="time" id="f-hightide"></div>
+          <div class="field"><label>干潮時刻</label><input type="time" id="f-lowtide"></div>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          タックル
+        </div>
+        <div class="row-2">
+          <div class="field"><label>ロッド</label><input type="text" id="f-rod" placeholder="例：ダイワ EMC-86M"></div>
+          <div class="field"><label>リール</label><input type="text" id="f-reel" placeholder="例：ヴァンキッシュ 2500"></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>ライン</label><input type="text" id="f-line" placeholder="例：PE 0.8号 / 16lb"></div>
+          <div class="field"><label>ルアー</label><input type="text" id="f-lure" placeholder="例：メガバス X-80"></div>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.46-3.44 6-7 6-3.56 0-7.56-2.54-8.5-6z"/></svg>
+          釣果
+        </div>
+        <div class="row-3">
+          <div class="field"><label>魚種</label><input type="text" id="f-fish" placeholder="例：シーバス"></div>
+          <div class="field"><label>サイズ (cm)</label><input type="number" id="f-size" placeholder="68"></div>
+          <div class="field"><label>重量 (g)</label><input type="number" id="f-weight" placeholder="2800"></div>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          写真
+        </div>
+        <div class="photo-upload-area" id="photo-upload-area">
+          <input type="file" accept="image/*" multiple onchange="handlePhotos(event)" id="photo-input-main">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <p>タップして写真を追加</p>
+          <small>複数枚選択可能</small>
+        </div>
+        <div class="photo-grid" id="photo-grid"></div>
+      </div>
+
+      <div class="form-card">
+        <div class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          備考
+        </div>
+        <div class="field">
+          <textarea id="f-memo" placeholder="ヒットパターン、ポイント詳細、使ったリグ、次回の改善点など..."></textarea>
+        </div>
+      </div>
+
+      <button class="save-btn" onclick="saveRecord()">記録を保存する</button>
+      <div class="bottom-pad"></div>
+    </div>
+
+    <!-- Records view -->
+    <div class="view" id="view-records">
+      <div id="records-container">
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.46-3.44 6-7 6-3.56 0-7.56-2.54-8.5-6z"/><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 3.5-.8 8.5 2.27 11.5C7 16 7 13.33 7 12z"/></svg>
+          <p>まだ記録がありません</p>
+          <small>「新しい記録」から釣果を入力してください</small>
+        </div>
+      </div>
+      <div class="bottom-pad"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Detail sheet -->
+<div class="detail-overlay" id="detail-overlay" onclick="closeDetail(event)">
+  <div class="detail-sheet" id="detail-sheet">
+    <button class="detail-close" onclick="closeDetail(null)">✕</button>
+    <div id="detail-content"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+const DB_KEY = 'fishing_log_v2';
+let records = [];
+let currentPhotos = [];
+let selectedWeather = '';
+let selectedTide = '';
+
+// Init
+(function init() {
+  const saved = localStorage.getItem(DB_KEY);
+  if (saved) try { records = JSON.parse(saved); } catch(e) {}
+
+  const now = new Date();
+  document.getElementById('f-date').value = now.toISOString().split('T')[0];
+  document.getElementById('f-time').value =
+    String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+
+  updateCount();
+
+  // Show install banner if not in standalone mode
+  if (!window.navigator.standalone) {
+    document.getElementById('install-banner').style.display = 'flex';
+  }
+})();
+
+function save() {
+  localStorage.setItem(DB_KEY, JSON.stringify(records));
+  updateCount();
+}
+
+function updateCount() {
+  document.getElementById('header-count').textContent = records.length + '件';
+}
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + tab).classList.add('active');
+  if (tab === 'records') renderRecords();
+}
+
+function toggle(btn, groupId, cls) {
+  const group = document.getElementById(groupId);
+  const wasSelected = btn.classList.contains(cls);
+  group.querySelectorAll('.toggle-btn').forEach(b => b.className = 'toggle-btn');
+  if (!wasSelected) {
+    btn.classList.add(cls);
+    if (groupId === 'weather-group') selectedWeather = btn.textContent.trim().replace(/^[^\s]+\s/, '');
+    if (groupId === 'tide-group') selectedTide = btn.textContent.trim();
+  } else {
+    if (groupId === 'weather-group') selectedWeather = '';
+    if (groupId === 'tide-group') selectedTide = '';
+  }
+}
+
+function handlePhotos(e) {
+  const files = Array.from(e.target.files);
+  if (!files.length) return;
+  const grid = document.getElementById('photo-grid');
+  document.getElementById('photo-upload-area').classList.add('has-photos');
+
+  files.forEach(f => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      currentPhotos.push(ev.target.result);
+      renderPhotoGrid();
+    };
+    reader.readAsDataURL(f);
+  });
+}
+
+function renderPhotoGrid() {
+  const grid = document.getElementById('photo-grid');
+  grid.innerHTML = currentPhotos.map(src =>
+    `<img src="${src}" class="photo-thumb">`
+  ).join('') +
+  `<div class="photo-add-more">+<input type="file" accept="image/*" multiple onchange="handlePhotos(event)"></div>`;
+}
+
+function saveRecord() {
+  const fish = document.getElementById('f-fish').value.trim();
+  const date = document.getElementById('f-date').value;
+  if (!date || !fish) {
+    showToast('⚠ 日付と魚種は必須です');
+    return;
+  }
+  const rec = {
+    id: Date.now(),
+    date, time: document.getElementById('f-time').value,
+    location: document.getElementById('f-location').value,
+    weather: selectedWeather,
+    temp: document.getElementById('f-temp').value,
+    wind: document.getElementById('f-wind').value,
+    tide: selectedTide,
+    hightide: document.getElementById('f-hightide').value,
+    lowtide: document.getElementById('f-lowtide').value,
+    rod: document.getElementById('f-rod').value,
+    reel: document.getElementById('f-reel').value,
+    line: document.getElementById('f-line').value,
+    lure: document.getElementById('f-lure').value,
+    fish, size: document.getElementById('f-size').value,
+    weight: document.getElementById('f-weight').value,
+    memo: document.getElementById('f-memo').value,
+    photos: [...currentPhotos]
+  };
+  records.unshift(rec);
+  save();
+  resetForm();
+  showToast('✓ 記録を保存しました');
+  setTimeout(() => {
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    switchTab('records', tabBtns[1]);
+  }, 800);
+}
+
+function resetForm() {
+  ['f-location','f-temp','f-wind','f-hightide','f-lowtide','f-rod','f-reel','f-line','f-lure','f-fish','f-size','f-weight','f-memo'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  selectedWeather = ''; selectedTide = '';
+  document.querySelectorAll('.toggle-btn').forEach(b => b.className = 'toggle-btn');
+  currentPhotos = [];
+  document.getElementById('photo-grid').innerHTML = '';
+  document.getElementById('photo-upload-area').classList.remove('has-photos');
+  const now = new Date();
+  document.getElementById('f-date').value = now.toISOString().split('T')[0];
+}
+
+function renderRecords() {
+  const container = document.getElementById('records-container');
+  if (!records.length) {
+    container.innerHTML = `<div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#ddd" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.46-3.44 6-7 6-3.56 0-7.56-2.54-8.5-6z"/><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 3.5-.8 8.5 2.27 11.5C7 16 7 13.33 7 12z"/></svg>
+      <p>まだ記録がありません</p><small>「新しい記録」から釣果を入力してください</small></div>`;
+    return;
+  }
+  container.innerHTML = records.map(r => {
+    const sizeStr = r.size ? r.size + 'cm' : '';
+    const weightStr = r.weight ? r.weight + 'g' : '';
+    const detail = [sizeStr, weightStr].filter(Boolean).join(' / ');
+    const photoHtml = r.photos && r.photos.length ?
+      `<img class="record-photo" src="${r.photos[0]}">` : '';
+    const tackle = [r.rod, r.reel, r.line, r.lure].filter(Boolean).join('　');
+    return `<div class="record-card" onclick="openDetail(${r.id})">
+      ${photoHtml}
+      <div class="record-body">
+        <div class="record-fish">${r.fish}</div>
+        ${detail ? `<div class="record-size">${detail}</div>` : '<div style="height:6px"></div>'}
+        <div class="record-meta">
+          ${r.weather ? `<span class="badge badge-green">${r.weather}</span>` : ''}
+          ${r.tide ? `<span class="badge badge-blue">${r.tide}</span>` : ''}
+          ${r.lure ? `<span class="badge badge-amber">${r.lure}</span>` : ''}
+        </div>
+        <div class="record-date-loc">${r.date}${r.time ? ' ' + r.time : ''}${r.location ? '　' + r.location : ''}</div>
+        ${tackle ? `<div class="record-tackle">${tackle}</div>` : ''}
+        ${r.memo ? `<div class="record-memo">${r.memo.replace(/\n/g, '<br>')}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openDetail(id) {
+  const r = records.find(x => x.id === id);
+  if (!r) return;
+  const sizeStr = r.size ? r.size + ' cm' : '—';
+  const weightStr = r.weight ? r.weight + ' g' : '—';
+  const rows = [
+    ['魚種', r.fish],
+    ['サイズ', sizeStr],
+    ['重量', weightStr],
+    ['日付', r.date + (r.time ? ' ' + r.time : '')],
+    ['釣り場', r.location || '—'],
+    ['天気', r.weather || '—'],
+    ['気温', r.temp ? r.temp + '°C' : '—'],
+    ['風速', r.wind ? r.wind + ' m/s' : '—'],
+    ['潮回り', r.tide || '—'],
+    ['満潮', r.hightide || '—'],
+    ['干潮', r.lowtide || '—'],
+    ['ロッド', r.rod || '—'],
+    ['リール', r.reel || '—'],
+    ['ライン', r.line || '—'],
+    ['ルアー', r.lure || '—'],
+  ];
+  const photosHtml = r.photos && r.photos.length ?
+    `<div class="detail-photos">${r.photos.map(p => `<img src="${p}">`).join('')}</div>` : '';
+  document.getElementById('detail-content').innerHTML = `
+    <h2 style="font-family:'Noto Serif JP',serif;font-size:20px;font-weight:600;margin-bottom:4px;color:#1a1a1a;padding-right:32px">${r.fish}</h2>
+    <div style="font-size:12px;color:#999;margin-bottom:8px">${r.date}${r.location ? ' · ' + r.location : ''}</div>
+    ${photosHtml}
+    ${rows.map(([l,v]) => `<div class="detail-row"><span class="detail-label">${l}</span><span class="detail-value">${v}</span></div>`).join('')}
+    ${r.memo ? `<div class="detail-section-title">備考</div><div style="font-size:13px;color:#555;line-height:1.7">${r.memo.replace(/\n/g,'<br>')}</div>` : ''}
+    <button class="detail-delete-btn" onclick="deleteRecord(${id})">この記録を削除する</button>
+    <div style="height:16px"></div>
+  `;
+  document.getElementById('detail-overlay').classList.add('open');
+}
+
+function closeDetail(e) {
+  if (e && e.target !== document.getElementById('detail-overlay')) return;
+  document.getElementById('detail-overlay').classList.remove('open');
+}
+
+function deleteRecord(id) {
+  if (!confirm('この記録を削除しますか？')) return;
+  records = records.filter(r => r.id !== id);
+  save();
+  closeDetail(null);
+  renderRecords();
+  showToast('削除しました');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+</script>
+</body>
+</html>
